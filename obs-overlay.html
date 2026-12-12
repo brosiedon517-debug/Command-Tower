@@ -18,6 +18,18 @@
   --font-display:'Cinzel',serif;
   --font-body:'Rajdhani',sans-serif;
   --font-mono:'Orbitron',sans-serif;
+
+  /* ---- skin (overridable live via edit mode / ?skin=) ---- */
+  --skin-accent:#c452e8;
+  --skin-text:#ece7fb;
+  --skin-font-display:'Cinzel',serif;
+  --skin-font-mono:'Orbitron',sans-serif;
+  --skin-card-bg:rgba(20,16,30,0.82);
+  --skin-border-width:2px;
+  --skin-border-style:solid;
+  --skin-border-color:rgba(255,255,255,0.08);
+  --skin-border-glow:0 0 0 rgba(0,0,0,0);
+  --skin-radius:16px;
 }
 *{box-sizing:border-box;}
 html,body{
@@ -38,10 +50,10 @@ html,body{
 
 .card{
   position:absolute;
-  border-radius:16px;
-  background:rgba(20,16,30,0.82);
-  border:2px solid rgba(255,255,255,0.08);
-  box-shadow:0 10px 30px rgba(0,0,0,0.55);
+  border-radius:var(--skin-radius,16px);
+  background:var(--skin-card-bg,rgba(20,16,30,0.82));
+  border:var(--skin-border-width,2px) var(--skin-border-style,solid) var(--skin-border-color,rgba(255,255,255,0.08));
+  box-shadow:var(--skin-border-glow,0 0 0 rgba(0,0,0,0)),0 10px 30px rgba(0,0,0,0.55);
   padding:calc(9px * var(--s,1)) calc(12px * var(--s,1));
   display:flex;
   flex-direction:column;
@@ -52,17 +64,17 @@ html,body{
 .card.active{border-color:var(--pc,#fff);box-shadow:0 0 22px var(--pc,rgba(255,255,255,.5)),0 10px 30px rgba(0,0,0,0.55);}
 .card.defeated{opacity:.4;filter:grayscale(0.65);}
 .card-accent{position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--pc,#888);}
-.ribbon{position:absolute;top:8px;right:-28px;transform:rotate(40deg);background:var(--pc,#888);color:#0d0a16;font-family:var(--font-mono);font-size:calc(9px * var(--s,1));font-weight:800;letter-spacing:.08em;padding:2px 30px;display:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+.ribbon{position:absolute;top:8px;right:-28px;transform:rotate(40deg);background:var(--pc,#888);color:#0d0a16;font-family:var(--skin-font-mono,var(--font-mono));font-size:calc(9px * var(--s,1));font-weight:800;letter-spacing:.08em;padding:2px 30px;display:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}
 .card.active .ribbon{display:block;}
 
 .card-head{display:flex;align-items:center;gap:6px;min-height:0;}
 .card-crown{font-size:calc(15px * var(--s,1));display:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5));}
 .card.monarch .card-crown{display:inline;}
-.card-name{font-family:var(--font-display);font-weight:800;font-size:calc(15px * var(--s,1));letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
-.card-out{font-family:var(--font-mono);font-size:calc(9px * var(--s,1));font-weight:800;color:var(--danger);letter-spacing:.06em;}
+.card-name{font-family:var(--skin-font-display,var(--font-display));color:var(--skin-text,var(--ink));font-weight:800;font-size:calc(15px * var(--s,1));letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
+.card-out{font-family:var(--skin-font-mono,var(--font-mono));font-size:calc(9px * var(--s,1));font-weight:800;color:var(--danger);letter-spacing:.06em;}
 
 .card-life{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;}
-.card-life .num{font-family:var(--font-mono);font-weight:800;font-size:calc(46px * var(--s,1));line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.5);}
+.card-life .num{font-family:var(--skin-font-mono,var(--font-mono));color:var(--skin-text,var(--ink));font-weight:800;font-size:calc(46px * var(--s,1));line-height:1;text-shadow:0 2px 10px rgba(0,0,0,.5);}
 
 .card-foot{display:flex;align-items:center;gap:calc(6px * var(--s,1));flex-wrap:wrap;min-height:0;}
 .chip{display:flex;align-items:center;gap:3px;background:rgba(255,255,255,0.06);border-radius:999px;padding:2px calc(7px * var(--s,1));font-size:calc(10px * var(--s,1));font-weight:700;}
@@ -90,6 +102,23 @@ html,body{
 .edit-banner button:active{transform:scale(.96);}
 .edit-banner .hint{width:100%;color:var(--ink-dim);font-weight:600;font-size:11px;opacity:.8;}
 
+/* ---------- SKIN PANEL ---------- */
+.skin-panel{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:50;background:rgba(13,10,22,.95);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:12.5px;font-weight:700;box-shadow:0 10px 26px rgba(0,0,0,.5);max-width:92vw;width:320px;max-height:70vh;overflow:auto;}
+.skin-panel[hidden]{display:none;}
+.skin-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.skin-row label{display:flex;align-items:center;gap:6px;color:var(--ink-dim);font-size:12px;flex:1;min-width:0;}
+.skin-row select{font-family:inherit;background:var(--surface2);color:var(--ink);border:none;border-radius:7px;padding:4px 6px;flex:1;}
+.skin-row input[type=color]{width:34px;height:26px;border:none;border-radius:6px;background:none;padding:0;cursor:pointer;}
+.skin-row input[type=range]{flex:1;}
+.skin-presets{gap:6px;}
+.skin-preset-btn{flex:1;background:var(--surface2);color:var(--ink);border:1px solid transparent;border-radius:9px;padding:6px 4px;font-weight:800;font-size:11px;cursor:pointer;}
+.skin-preset-btn.active{border-color:var(--skin-accent,var(--w));}
+.skin-css-row{flex-direction:column;align-items:stretch;}
+.skin-css-row textarea{width:100%;resize:vertical;background:var(--surface2);color:var(--ink);border:none;border-radius:8px;padding:8px;font-family:var(--font-mono);font-size:11px;}
+.skin-actions{gap:8px;}
+.skin-actions button{flex:1;background:var(--surface2);color:var(--ink);border:none;border-radius:9px;padding:7px 8px;font-weight:800;font-size:11.5px;cursor:pointer;}
+.skin-actions button:active{transform:scale(.96);}
+
 /* ---------- SETUP (no ?room= given yet) ---------- */
 .setup-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);}
 .setup-card{width:340px;max-width:90vw;background:var(--surface);border-radius:20px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);}
@@ -109,7 +138,61 @@ html,body{
   <label><input type="checkbox" id="show-cmd" checked> Cmd dmg</label>
   <label><input type="checkbox" id="show-poison" checked> Poison</label>
   <button id="reset-btn" type="button">Reset layout</button>
+  <button id="skin-toggle-btn" type="button">🎨 Skin</button>
   <div class="hint">Drag a card to move it, drag its corner to resize. When you're happy, remove <code>&amp;edit=1</code> from this Browser Source's URL in OBS so the controls stop showing on stream.</div>
+</div>
+
+<div id="skin-panel" class="skin-panel" hidden>
+  <div class="skin-row skin-presets">
+    <button type="button" class="skin-preset-btn" data-preset="arcane">Arcane</button>
+    <button type="button" class="skin-preset-btn" data-preset="neon">Neon</button>
+    <button type="button" class="skin-preset-btn" data-preset="parchment">Parchment</button>
+    <button type="button" class="skin-preset-btn" data-preset="minimal">Minimal</button>
+  </div>
+  <div class="skin-row">
+    <label>Accent <input type="color" id="skin-accent"></label>
+    <label>Text <input type="color" id="skin-text"></label>
+  </div>
+  <div class="skin-row">
+    <label>Font
+      <select id="skin-font">
+        <option value="fantasy">Fantasy (Cinzel/Orbitron)</option>
+        <option value="sleek">Sleek (Rajdhani)</option>
+        <option value="clean">Clean (sans)</option>
+        <option value="mono">Mono (Orbitron)</option>
+      </select>
+    </label>
+  </div>
+  <div class="skin-row">
+    <label>Card bg <input type="color" id="skin-bg"></label>
+    <label>Opacity <input type="range" id="skin-opacity" min="0" max="1" step="0.02"></label>
+  </div>
+  <div class="skin-row">
+    <label>Border
+      <select id="skin-border">
+        <option value="none">None</option>
+        <option value="subtle">Subtle</option>
+        <option value="bold">Bold</option>
+        <option value="glow">Glow</option>
+      </select>
+    </label>
+    <label>Corners
+      <select id="skin-corner">
+        <option value="square">Square</option>
+        <option value="rounded">Rounded</option>
+        <option value="pill">Pill</option>
+      </select>
+    </label>
+  </div>
+  <div class="skin-row skin-css-row">
+    <label>Custom CSS (advanced)</label>
+    <textarea id="skin-css" rows="3" placeholder="/* optional: extra CSS rules applied on top */"></textarea>
+  </div>
+  <div class="skin-row skin-actions">
+    <button type="button" id="skin-reset-btn">Reset skin</button>
+    <button type="button" id="skin-copy-edit-btn">Copy setup link</button>
+    <button type="button" id="skin-copy-broadcast-btn">Copy broadcast link</button>
+  </div>
 </div>
 
 <div id="setup-wrap" class="setup-wrap" hidden>
@@ -207,6 +290,179 @@ html,body{
   }
 
   function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+
+  // ---------------- skin (theme) persistence ----------------
+  const SKIN_KEY = 'ct-obs-skin:' + roomCode;
+  const FONT_STACKS = {
+    fantasy: { display:"'Cinzel',serif", mono:"'Orbitron',sans-serif" },
+    sleek:   { display:"'Rajdhani',sans-serif", mono:"'Rajdhani',sans-serif" },
+    clean:   { display:"'Segoe UI',system-ui,sans-serif", mono:"'Segoe UI',system-ui,sans-serif" },
+    mono:    { display:"'Orbitron',sans-serif", mono:"'Orbitron',sans-serif" }
+  };
+  const SKIN_PRESETS = {
+    arcane:    { accent:'#c452e8', text:'#ece7fb', font:'fantasy', bg:'#14101e', opacity:0.82, border:'subtle', corner:'rounded' },
+    neon:      { accent:'#2fb8ff', text:'#eafcff', font:'mono',    bg:'#07131a', opacity:0.78, border:'glow',   corner:'square'  },
+    parchment: { accent:'#a8782f', text:'#2b2016', font:'sleek',   bg:'#f3e6c8', opacity:0.92, border:'bold',   corner:'pill'    },
+    minimal:   { accent:'#ffffff', text:'#f5f5f5', font:'clean',   bg:'#0d0d0d', opacity:0.55, border:'none',   corner:'rounded' }
+  };
+  function defaultSkin(){ return Object.assign({preset:'arcane', css:''}, SKIN_PRESETS.arcane); }
+  // URLSearchParams already percent-encodes/decodes values, so these just (de)serialize JSON.
+  function encodeSkin(s){ return JSON.stringify(s); }
+  function decodeSkin(str){
+    if(!str) return null;
+    try{
+      const obj = JSON.parse(str);
+      if(obj && typeof obj === 'object') return obj;
+    }catch(e){}
+    return null;
+  }
+  function hexToRgba(hex, alpha){
+    const h = (hex||'#000000').replace('#','');
+    const r = parseInt(h.substring(0,2),16) || 0;
+    const g = parseInt(h.substring(2,4),16) || 0;
+    const b = parseInt(h.substring(4,6),16) || 0;
+    const a = (typeof alpha === 'number') ? clamp(alpha,0,1) : 1;
+    return `rgba(${r},${g},${b},${a})`;
+  }
+
+  let skin = decodeSkin(params.get('skin')||'');
+  if(!skin){
+    try{ skin = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null'); }catch(e){ skin = null; }
+  }
+  if(!skin || typeof skin !== 'object') skin = defaultSkin();
+  skin = Object.assign(defaultSkin(), skin);
+
+  let skinSaveTimer = null;
+  function saveSkin(){
+    clearTimeout(skinSaveTimer);
+    skinSaveTimer = setTimeout(()=>{
+      try{ localStorage.setItem(SKIN_KEY, JSON.stringify(skin)); }catch(e){}
+      try{
+        const u = new URL(location.href);
+        u.searchParams.set('skin', encodeSkin(skin));
+        history.replaceState(null, '', u.pathname + '?' + u.searchParams.toString());
+      }catch(e){}
+    }, 250);
+  }
+
+  let skinCssEl = null;
+  function applySkin(){
+    const root = document.documentElement.style;
+    const fonts = FONT_STACKS[skin.font] || FONT_STACKS.fantasy;
+    root.setProperty('--skin-accent', skin.accent);
+    root.setProperty('--skin-text', skin.text);
+    root.setProperty('--skin-font-display', fonts.display);
+    root.setProperty('--skin-font-mono', fonts.mono);
+    root.setProperty('--skin-card-bg', hexToRgba(skin.bg, skin.opacity));
+
+    const borderPresets = {
+      none:   { width:'0px', style:'none',  color:'transparent',            glow:'0 0 0 rgba(0,0,0,0)' },
+      subtle: { width:'2px', style:'solid', color:'rgba(255,255,255,0.08)', glow:'0 0 0 rgba(0,0,0,0)' },
+      bold:   { width:'3px', style:'solid', color:skin.accent,              glow:'0 0 0 rgba(0,0,0,0)' },
+      glow:   { width:'2px', style:'solid', color:skin.accent,              glow:'0 0 16px ' + skin.accent }
+    };
+    const b = borderPresets[skin.border] || borderPresets.subtle;
+    root.setProperty('--skin-border-width', b.width);
+    root.setProperty('--skin-border-style', b.style);
+    root.setProperty('--skin-border-color', b.color);
+    root.setProperty('--skin-border-glow', b.glow);
+
+    const radii = { square:'6px', rounded:'16px', pill:'28px' };
+    root.setProperty('--skin-radius', radii[skin.corner] || radii.rounded);
+
+    if(!skinCssEl){
+      skinCssEl = document.createElement('style');
+      skinCssEl.id = 'skin-custom-css';
+      document.head.appendChild(skinCssEl);
+    }
+    skinCssEl.textContent = skin.css || '';
+  }
+  applySkin();
+
+  if(editMode){
+    const skinToggleBtn = document.getElementById('skin-toggle-btn');
+    const skinPanel = document.getElementById('skin-panel');
+    const accentInput = document.getElementById('skin-accent');
+    const textInput = document.getElementById('skin-text');
+    const fontSelect = document.getElementById('skin-font');
+    const bgInput = document.getElementById('skin-bg');
+    const opacityInput = document.getElementById('skin-opacity');
+    const borderSelect = document.getElementById('skin-border');
+    const cornerSelect = document.getElementById('skin-corner');
+    const cssTextarea = document.getElementById('skin-css');
+    const presetBtns = Array.from(document.querySelectorAll('.skin-preset-btn'));
+
+    function refreshSkinControls(){
+      accentInput.value = skin.accent;
+      textInput.value = skin.text;
+      fontSelect.value = skin.font;
+      bgInput.value = skin.bg;
+      opacityInput.value = skin.opacity;
+      borderSelect.value = skin.border;
+      cornerSelect.value = skin.corner;
+      cssTextarea.value = skin.css || '';
+      presetBtns.forEach(btn=> btn.classList.toggle('active', btn.dataset.preset === skin.preset));
+    }
+    refreshSkinControls();
+
+    skinToggleBtn.addEventListener('click', ()=>{ skinPanel.hidden = !skinPanel.hidden; });
+
+    function onSkinControlChange(){
+      skin.preset = 'custom';
+      skin.accent = accentInput.value;
+      skin.text = textInput.value;
+      skin.font = fontSelect.value;
+      skin.bg = bgInput.value;
+      skin.opacity = parseFloat(opacityInput.value);
+      skin.border = borderSelect.value;
+      skin.corner = cornerSelect.value;
+      skin.css = cssTextarea.value;
+      presetBtns.forEach(btn=> btn.classList.remove('active'));
+      applySkin();
+      saveSkin();
+    }
+    [accentInput, textInput, fontSelect, bgInput, opacityInput, borderSelect, cornerSelect].forEach(el=>{
+      el.addEventListener('input', onSkinControlChange);
+      el.addEventListener('change', onSkinControlChange);
+    });
+    cssTextarea.addEventListener('input', onSkinControlChange);
+
+    presetBtns.forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const key = btn.dataset.preset;
+        const preset = SKIN_PRESETS[key];
+        if(!preset) return;
+        skin = Object.assign({preset:key, css: skin.css||''}, preset);
+        refreshSkinControls();
+        applySkin();
+        saveSkin();
+      });
+    });
+
+    document.getElementById('skin-reset-btn').addEventListener('click', ()=>{
+      skin = defaultSkin();
+      refreshSkinControls();
+      applySkin();
+      saveSkin();
+    });
+
+    function copyLink(withEdit){
+      saveSkin();
+      const u = new URL(location.href);
+      u.searchParams.set('room', roomCode);
+      u.searchParams.set('skin', encodeSkin(skin));
+      if(withEdit) u.searchParams.set('edit','1');
+      else u.searchParams.delete('edit');
+      const full = location.origin + u.pathname + '?' + u.searchParams.toString();
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(full).then(()=> setStatus('Link copied!', false)).catch(()=> setStatus(full, false));
+      }else{
+        setStatus(full, false);
+      }
+    }
+    document.getElementById('skin-copy-edit-btn').addEventListener('click', ()=> copyLink(true));
+    document.getElementById('skin-copy-broadcast-btn').addEventListener('click', ()=> copyLink(false));
+  }
 
   function defaultRect(index, total){
     const vw = window.innerWidth, vh = window.innerHeight;
