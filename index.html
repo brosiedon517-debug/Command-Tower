@@ -192,8 +192,8 @@ input{font-family:inherit;}
 .life-btn{width:52px;height:52px;border-radius:50%;background:var(--surface2);font-size:24px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--pc);}
 .life-btn:active{transform:scale(0.88);}
 .life-num{font-size:56px;font-weight:700;text-align:center;flex:1;line-height:1;}
-.life-sub{display:flex;justify-content:center;gap:10px;margin-top:6px;}
-.life-sub button{font-size:12px;font-weight:800;color:var(--ink-dim);padding:4px 10px;border-radius:8px;background:var(--surface2);}
+.life-sub{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:6px;}
+.life-sub button{font-size:13px;font-weight:800;color:var(--ink-dim);padding:9px 15px;min-height:40px;border-radius:10px;background:var(--surface2);}
 .life-sub button:active{transform:scale(0.92);}
 
 .cmd-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
@@ -401,6 +401,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     meta:null,
     lastTurnSignature:null,
     lastStarted:false,
+    lastResetAt:null,
     pollTimer:null,
     // shared
     soundOn:true,
@@ -939,7 +940,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <div class="life-num">${p.life}</div>
           ${editable?`<button class="life-btn" ${holdAttrs(p.id,1)}>+</button>`:'<div style="width:52px"></div>'}
         </div>
-        ${editable?`<div class="life-sub"><button onclick="CT.adjustLife('${p.id}',-5)">−5</button><button onclick="CT.adjustLife('${p.id}',5)">+5</button></div>`:''}
+        ${editable?`<div class="life-sub"><button onclick="CT.adjustLife('${p.id}',-10)">−10</button><button onclick="CT.adjustLife('${p.id}',-5)">−5</button><button onclick="CT.adjustLife('${p.id}',5)">+5</button><button onclick="CT.adjustLife('${p.id}',10)">+10</button></div>`:''}
         <div class="cmd-row">${chips}</div>
         <div class="stat-row">
           <div class="poison-chip ${poison>=10?'lethal':(poison>0?'warn':'')}" ${poison>=10?`style="animation-delay:${loopDelay(3600)}"`:''}>
@@ -1183,6 +1184,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <h2>Game</h2>
           <button class="sheet-btn" onclick="CT.toggleSound()">Turn sound: ${state.soundOn?'On 🔔':'Off 🔕'}</button>
           <button class="sheet-btn" onclick="CT.togglePayPrompts()">Pay prompts: ${state.payPromptsEnabled?'On 🗣️':'Off 🚫'}</button>
+          ${(!spectating && (!synced || (state.meta&&state.meta.started))) ? `<button class="sheet-btn" onclick="CT.restartGame()">Restart game</button>` : ''}
           <button class="sheet-btn ${synced?'danger':''}" onclick="${synced?'CT.leaveRoom()':'CT.newGame()'}">${spectating?'Stop spectating':synced?'Leave room':'New game'}</button>
         </div>
       </div>`;
@@ -1274,6 +1276,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       state.otherPlayers = {};
       state.lastTurnSignature = meta.activeIndex+':'+meta.round;
       state.lastStarted = !!meta.started;
+      state.lastResetAt = meta.resetAt || null;
       state.cardOpen = {};
       state.formBusy=false;
       state.screen='synced-game';
@@ -1294,6 +1297,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       state.otherPlayers = {};
       state.lastTurnSignature = meta.activeIndex+':'+meta.round;
       state.lastStarted = !!meta.started;
+      state.lastResetAt = meta.resetAt || null;
       state.cardOpen = {};
       state.formBusy=false;
       state.screen='synced-game';
@@ -1337,6 +1341,22 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           }catch(e){ /* not written yet */ }
         }
         state.otherPlayers = others;
+
+        // another player hit "Restart game" -> reset my own life/poison/mana/etc
+        if(meta.resetAt && meta.resetAt !== state.lastResetAt){
+          if(state.myPlayer){
+            state.myPlayer.life = meta.lifeStart;
+            state.myPlayer.poison = 0;
+            state.myPlayer.mana = {w:0,u:0,b:0,r:0,g:0,c:0};
+            state.myPlayer.cmdDmg = {};
+            (meta.playerIds||[]).forEach(id=>{ if(id!==state.myId) state.myPlayer.cmdDmg[id]=0; });
+            state.myPlayer.triggers = (meta.triggerTemplates||[]).map(t=>({id:t.id,text:t.text,timing:t.timing||'none',checked:false}));
+            CT.pushMyPlayer();
+          }
+          state.cardOpen = {};
+          wasActive = {};
+          state.lastResetAt = meta.resetAt;
+        }
 
         if(state.myPlayer){
           // reconcile my triggers against template changes
@@ -1442,6 +1462,45 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       render();
     },
     newGame(){ clearTurnTimer(); state.screen='local-setup'; state.sheet=null; state.players=[]; wasActive={}; render(); },
+
+    restartGame(){
+      state.sheet=null;
+      if(state.screen==='local-game'){
+        CT.startLocalGame();
+        return;
+      }
+      if(state.screen==='synced-game'){
+        if(state.isSpectator || !state.meta) return;
+        const meta = state.meta;
+        const ids = meta.playerIds||[];
+        meta.started = true;
+        meta.round = 1;
+        meta.monarch = null;
+        meta.activeIndex = ids.length ? Math.floor(Math.random()*ids.length) : 0;
+        meta.turnStartedAt = Date.now();
+        meta.resetAt = Date.now();
+        state.meta = meta;
+        state.lastResetAt = meta.resetAt;
+        state.lastTurnSignature = meta.activeIndex+':'+meta.round;
+        state.lastStarted = true;
+        state.lastRoll = null;
+        state.cardOpen = {};
+        wasActive = {};
+        if(state.myPlayer){
+          state.myPlayer.life = meta.lifeStart;
+          state.myPlayer.poison = 0;
+          state.myPlayer.mana = {w:0,u:0,b:0,r:0,g:0,c:0};
+          state.myPlayer.cmdDmg = {};
+          ids.forEach(id=>{ if(id!==state.myId) state.myPlayer.cmdDmg[id]=0; });
+          state.myPlayer.triggers = (meta.triggerTemplates||[]).map(t=>({id:t.id,text:t.text,timing:t.timing||'none',checked:false}));
+          CT.pushMyPlayer();
+        }
+        if(ids[meta.activeIndex]===state.myId){ playChime('yourturn'); CT.maybeShowTurnReminder(); startTurnTimer(); }
+        else clearTurnTimer();
+        render();
+        (async()=>{ try{ await store.set(`room:${state.roomCode}:meta`, JSON.stringify(meta)); }catch(e){} })();
+      }
+    },
 
     // shared game actions (branch on screen)
     adjustLife(id,delta){
